@@ -1,30 +1,69 @@
-# RIKSDO Realty CRM
-A phone-friendly starter CRM for real-estate enquiries and manual follow-ups.
+# RIKSDO Realty CRM — MVP 0.1
+
+A mobile-friendly real-estate lead tracker built with Java 17, Spring Boot 3.5.7, Spring Data JPA, PostgreSQL/H2, and plain HTML/CSS/JavaScript.
 
 ## Features
-- Add and view customer enquiries
-- Track status, budget, property type, location and next follow-up date
-- Dashboard counts and overdue follow-up list
-- WhatsApp click-to-chat only when consent is recorded; a person reviews and sends each message
+- Admin login using HTTP Basic authentication
+- Create and list customer leads
+- Track property requirements, status, follow-up date, notes and WhatsApp consent
+- Dashboard counts
+- WhatsApp click-to-chat link (agent reviews and sends manually)
+- Property API foundation
+- H2 local database by default; PostgreSQL via environment variables
 
 ## Run locally
-Requires Java 17 and Maven:
-`mvn spring-boot:run`
-Open http://localhost:8080
+Requires Java 17 and Maven.
 
-## Deploy
-Connect this repository to Render as a Web Service. Use Docker or a Maven build with:
-- Build: `./mvnw clean package` (add Maven Wrapper if needed) or `mvn clean package`
-- Start: `java -jar target/riksdo-realty-crm-0.1.0.jar`
-Set `PORT` if required. For persistent production data, configure PostgreSQL with JDBC URL in `DATABASE_URL`, plus `DB_USERNAME` and `DB_PASSWORD`. The default H2 file is suitable only for a demo and may not persist on ephemeral hosting.
+```bash
+export APP_ADMIN_USERNAME=admin
+export APP_ADMIN_PASSWORD='change-this-to-a-long-unique-password'
+mvn spring-boot:run
+```
+Open `http://localhost:8080`. The browser asks for the username and password.
+
+## Render deployment
+Create a Render Web Service using the Docker runtime and this repository. Render will build using the included `Dockerfile`.
+
+Set environment variables:
+- `APP_ADMIN_USERNAME` — chosen admin username
+- `APP_ADMIN_PASSWORD` — long unique password
+- `DATABASE_URL` — JDBC PostgreSQL URL, for example `jdbc:postgresql://HOST/DB?sslmode=require`
+- `DB_USERNAME` — database user
+- `DB_PASSWORD` — database password
+
+Render's managed PostgreSQL connection details and current plan limits should be checked before deployment. Free hosting/database availability can change; this project does not guarantee permanent free hosting.
 
 ## API
-- GET/POST /api/leads
-- GET /api/leads/{id}
-- PUT /api/leads/{id}
-- DELETE /api/leads/{id}
-- GET /api/leads/due
-- GET /api/leads/summary
+- `GET /api/leads`
+- `POST /api/leads`
+- `PUT /api/leads/{id}`
+- `DELETE /api/leads/{id}`
+- `GET /api/leads/summary`
+- `GET /api/leads/due?date=2027-01-01`
+- `GET /api/properties`
+- `POST /api/properties`
+- `PUT /api/properties/{id}`
+- `DELETE /api/properties/{id}`
+- `GET /actuator/health` (public health check)
 
-## Before using real customer data
-This is an early MVP, not production-secure. Add authentication, agency/agent role isolation, HTTPS, backups, audit logs, input/rate protections and a privacy notice before onboarding real agencies. Never store sensitive identity or payment data. Obtain clear WhatsApp consent and follow applicable WhatsApp policies. No messages are sent automatically.
+## Sample lead JSON
+```json
+{
+  "customerName": "Rahul Kumar",
+  "phone": "919876543210",
+  "preferredLocation": "Miyapur, Hyderabad",
+  "propertyType": "2BHK Apartment",
+  "budget": "₹55 lakh",
+  "purpose": "Residential",
+  "status": "NEW",
+  "nextFollowUp": "2027-01-03",
+  "notes": "Wants a site visit on Saturday",
+  "consentToWhatsapp": true
+}
+```
+
+## Important limitations
+- This is an MVP starter, not yet production-ready for multiple agencies.
+- WhatsApp messages are not sent automatically. The agent opens WhatsApp and sends the message manually.
+- Authentication is one shared admin account for this first version. Add per-agent users, role permissions, audit logs, backups, rate limits and stronger operational controls before handling real customer data at scale.
+- Do not use real customer data in the demo. Use only fictional sample records until access controls and backups are configured.
